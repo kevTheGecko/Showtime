@@ -5,14 +5,10 @@
 #include <stdexcept>
 
 MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent)
-    , ui(new Ui::MainWindow)
+    : QMainWindow(parent), ui(new Ui::MainWindow), manager_(SHOWTIME_DATA_FILE)
 {
     ui->setupUi(this);
     setFixedSize(size());
-    manager_.recall();
-    refreshList();
-
 
     ui->errorOutput->addItem("Welcome to Showtime!");
     ui->errorOutput->addItem("Please pick from one of the options on the left:");
@@ -24,6 +20,15 @@ MainWindow::MainWindow(QWidget *parent)
     ui->errorOutput->addItem("");
     ui->errorOutput->addItem("Your watchlist is shown on the left.");
 
+    //Loads saved movies and shows loading errors
+    try {
+        manager_.recall();
+    }
+    catch (const std::runtime_error& e) {
+        showMessage(QString("Problem Loading Saved Movies: ") + e.what());
+    }
+
+    refreshList();
     //Add Movie Button
     connect(ui->btnAddMovie, &QPushButton::clicked, this, [this]() {
         whichQuest_ = WhichQuest::AddTitle;
@@ -134,6 +139,9 @@ void MainWindow::usersInput() {
         catch (const std::invalid_argument& e) {
             showMessage(QString("Could not add movie: ") + e.what());
         }
+        catch (const std::runtime_error& e) {
+            showMessage(QString("Could not save: ") + e.what());
+        }
 
         whichQuest_ = WhichQuest::None;
         ui->editInput->setPlaceholderText("Please click a button!");
@@ -181,6 +189,9 @@ void MainWindow::usersInput() {
         catch (const std::out_of_range& e) {
             showMessage(QString("Could not update movie: ") + e.what());
         }
+        catch (const std::runtime_error& e) {
+            showMessage(QString("Could not save: ") + e.what());
+        }
 
         whichQuest_ = WhichQuest::None;
         ui->editInput->setPlaceholderText("Please click a button!");
@@ -207,6 +218,9 @@ void MainWindow::usersInput() {
         }
         catch (const std::invalid_argument& e) {
             showMessage(QString("Could not rate movie: ") + e.what());
+        }
+        catch (const std::runtime_error& e) {
+            showMessage(QString("Could not save: ") + e.what());
         }
 
         whichQuest_ = WhichQuest::None;

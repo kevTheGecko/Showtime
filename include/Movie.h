@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <ostream>
 
 //Holds all the information of one movie
 class Movie {
@@ -28,3 +29,6 @@ private:
 	bool watched_;
 	int rating_;
 };
+
+//Overload
+std::ostream& operator<<(std::ostream& out, const Movie& movie);

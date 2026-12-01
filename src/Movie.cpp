@@ -8,11 +8,18 @@ Movie::Movie(int id, const std::string& title, const std::string& genre, int rel
         throw std::invalid_argument("Title Cannot be Empty!");
     }
     
-    // new added line
+    //Checks ReleaseYear/Rating requirements
     if (releaseYear < 1 || releaseYear > 2026) {
-        throw std::invalid_argument("Not a Valid Year soryy!");
+        throw std::invalid_argument("Not a Valid Year Sorry!");
     }
-    
+    if (rating < 0 || rating > 5) {
+        throw std::invalid_argument("Rating Must Be From 0 to 5!");
+    }
+
+    //Checks for commas
+    if (title.find(',') != std::string::npos || genre.find(',') != std::string::npos) {
+        throw std::invalid_argument("Title and Genre Cannot Contain Commas!");
+    }
 }
 
 
@@ -32,7 +39,13 @@ void Movie::setWatched(bool watched) {
 //Changes rating 1-5
 void Movie::setRating(int rating) {
     if (rating < 1 || rating > 5) {
-        throw std::invalid_argument("Please pick a number from 1-5!");
+        throw std::invalid_argument("Please Pick a Number From 1-5!");
     }
     rating_ = rating;
+}
+
+//Writes all the movie information for output
+std::ostream& operator<<(std::ostream& out, const Movie& movie) { 
+    out << movie.getId() << "," << movie.getTitle() << "," << movie.getGenre() << "," << movie.getReleaseYear() << "," << movie.isWatched() << "," << movie.getRating();
+    return out;
 }

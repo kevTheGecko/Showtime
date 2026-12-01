@@ -21,6 +21,7 @@ add_executable(Showtime
     src/HighestRatedSelect.cpp
     src/NewestMovieSelect.cpp
     src/mainwindow.cpp
+    src/moviesave.cpp
 
     # Headers
     include/Movie.h
@@ -29,6 +30,7 @@ add_executable(Showtime
     include/HighestRatedSelect.h
     include/NewestMovieSelect.h
     include/mainwindow.h
+    include/moviesave.h
 
     # Qt Designer forms
     ui/mainwindow.ui
@@ -36,13 +38,10 @@ add_executable(Showtime
 
 target_link_libraries(Showtime PRIVATE Qt6::Widgets)
 
-target_include_directories(Showtime PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+target_include_directories(Showtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_definitions(Showtime PRIVATE SHOWTIME_DATA_FILE="${CMAKE_CURRENT_SOURCE_DIR}/files/movie.csv")
 
 if(WIN32)
     get_filename_component(QT_BIN_DIR "${Qt6_DIR}/../../../bin" ABSOLUTE)
-    add_custom_command(TARGET Showtime POST_BUILD
-        COMMAND "${QT_BIN_DIR}/windeployqt.exe" --debug --no-translations
-                "$<TARGET_FILE:Showtime>")
+    add_custom_command(TARGET Showtime POST_BUILD COMMAND "${QT_BIN_DIR}/windeployqt.exe" --debug --no-translations "$<TARGET_FILE:Showtime>")
 endif()
